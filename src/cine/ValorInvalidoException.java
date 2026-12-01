@@ -1,0 +1,9 @@
+package cine;
+
+public class ValorInvalidoException extends Exception {
+    private static final long serialVersionUID = 1L;
+
+    public ValorInvalidoException(String mensaje) {
+        super(mensaje);
+    }
+}
