@@ -3,9 +3,7 @@ package cine;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 
 /**
@@ -69,20 +67,6 @@ public class VendedorDulceria extends Empleado {
     /** @return ruta del archivo de historial de este vendedor */
     public String getRutaHistorial() {
         return Rutas.archivoHistorial(getNickname());
-    }
-
-    /**
-     * Agrega una linea al archivo de historial de ordenes de este vendedor.
-     * Lo usa el hilo de preparacion de ordenes de dulceria (punto 8).
-     *
-     * @param linea informacion de la orden atendida
-     * @throws IOException si no se puede escribir el archivo
-     */
-    public synchronized void registrarEnHistorial(String linea) throws IOException {
-        Rutas.crearCarpeta();
-        try (PrintWriter escritor = new PrintWriter(new FileWriter(getRutaHistorial(), true))) {
-            escritor.println(linea);
-        }
     }
 
     /**

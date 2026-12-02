@@ -1,7 +1,5 @@
 package cine;
 
-import java.util.Set;
-
 /**
  * Salas del cine con su distribucion de asientos.
  * <ul>
@@ -90,32 +88,6 @@ public enum Sala {
         } catch (NumberFormatException e) {
             return false;
         }
-    }
-
-    /**
-     * Construye la distribucion de asientos de la sala marcando los vendidos con [XX].
-     *
-     * @param vendidos asientos vendidos (por ejemplo "H7")
-     * @return texto con la distribucion
-     */
-    public String getDistribucion(Set<String> vendidos) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("              ======= PANTALLA =======\n");
-        for (char fila = 'A'; fila <= ultimaFila; fila++) {
-            sb.append(fila).append("  ");
-            int asientos = getAsientosEnFila(fila);
-            for (int n = 1; n <= asientos; n++) {
-                String clave = "" + fila + n;
-                if (vendidos.contains(clave)) {
-                    sb.append("[XX]");
-                } else {
-                    sb.append(String.format("[%02d]", n));
-                }
-            }
-            sb.append('\n');
-        }
-        sb.append("[XX] = vendido");
-        return sb.toString();
     }
 
     /**

@@ -18,8 +18,7 @@ import java.util.Collections;
  * <pre>ID|Sala|hhmm|TituloPelicula|AsientosVendidos</pre>
  * donde AsientosVendidos es una lista separada por comas (o "-" si no hay vendidos).
  * <p>
- * Los archivos se leen cada vez que se consultan, para que los cambios hechos desde
- * cualquier menu (administrador o cliente) siempre esten actualizados.
+ * Los archivos se leen cada vez que se consultan, para que siempre esten actualizados.
  */
 public class GestorFunciones {
     private GestorPeliculas gestorPeliculas;
@@ -98,29 +97,6 @@ public class GestorFunciones {
     }
 
     /**
-     * Obtiene todas las funciones registradas en todas las fechas.
-     *
-     * @return lista de funciones
-     * @throws IOException si no se puede leer algun archivo
-     */
-    public ArrayList<FuncionCine> getTodasLasFunciones() throws IOException {
-        ArrayList<FuncionCine> todas = new ArrayList<>();
-        File carpeta = new File(Rutas.CARPETA_FUNCIONES);
-        File[] archivos = carpeta.listFiles();
-        if (archivos == null) {
-            return todas;
-        }
-        for (int i = 0; i < archivos.length; i++) {
-            String nombre = archivos[i].getName();
-            if (nombre.matches("funciones_\\d{8}\\.txt")) {
-                LocalDate fecha = LocalDate.parse(nombre.substring(10, 18), FuncionCine.FORMATO_ID_FECHA);
-                todas.addAll(getFunciones(fecha));
-            }
-        }
-        return todas;
-    }
-
-    /**
      * Verifica que la funcion tenga al menos media hora de separacion con las demas
      * funciones de la misma sala y fecha, y la guarda en su archivo.
      *
@@ -141,23 +117,6 @@ public class GestorFunciones {
         }
         funciones.add(nueva);
         guardar(nueva.getFecha(), funciones);
-    }
-
-    /**
-     * Actualiza en el archivo los asientos vendidos de una funcion ya registrada.
-     * Util para la compra de boletos (punto 7.2).
-     *
-     * @param funcion funcion con sus asientos vendidos actualizados
-     * @throws IOException si no se puede escribir el archivo
-     */
-    public synchronized void actualizar(FuncionCine funcion) throws IOException {
-        ArrayList<FuncionCine> funciones = getFunciones(funcion.getFecha());
-        for (int i = 0; i < funciones.size(); i++) {
-            if (funciones.get(i).getId().equals(funcion.getId())) {
-                funciones.set(i, funcion);
-            }
-        }
-        guardar(funcion.getFecha(), funciones);
     }
 
     /**

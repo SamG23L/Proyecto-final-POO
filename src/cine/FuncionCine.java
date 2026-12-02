@@ -106,27 +106,9 @@ public class FuncionCine implements Comparable<FuncionCine> {
                 + horaInicio.format(FORMATO_ID_HORA) + ":" + sala.getCodigo();
     }
 
-    /**
-     * Clave de un boleto: InicialesDelTituloDeLaPelicula:AAAAMMDD:hhmm:Sala:Asiento
-     *
-     * @param asiento asiento del boleto, por ejemplo H7
-     * @return clave del boleto
-     */
-    public String getClaveBoleto(String asiento) {
-        return getId() + ":" + asiento.toUpperCase();
-    }
-
     /** @return conjunto (solo lectura) de asientos vendidos */
     public Set<String> getAsientosVendidos() {
         return Collections.unmodifiableSet(asientosVendidos);
-    }
-
-    /**
-     * @param asiento asiento a consultar
-     * @return true si el asiento existe y no ha sido vendido
-     */
-    public boolean estaDisponible(String asiento) {
-        return sala.existeAsiento(asiento) && !asientosVendidos.contains(asiento.toUpperCase());
     }
 
     /**
