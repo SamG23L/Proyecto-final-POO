@@ -6,7 +6,7 @@ import java.io.FileReader;
 import java.io.IOException;
 
 /**
- * Muestra y controla las opciones del Vendedor de dulceria (punto 9).
+ * Muestra y controla las opciones del Vendedor de dulceria.
  */
 public class MenuVendedor {
     private VendedorDulceria vendedor;
