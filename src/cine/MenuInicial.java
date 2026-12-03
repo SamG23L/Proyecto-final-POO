@@ -1,13 +1,29 @@
 package cine;
 import java.io.IOException;
 
+
+/**
+ * Pantalla inicial del sistema. Ofrece registrar un cliente, ingresar al
+ * sistema o salir, y abre el menu que corresponde al tipo de cuenta.
+ * 
+ */
 public class MenuInicial {
     private GestorCuentas gestor;
 
+
+
+    /**
+     * Crea el menu inicial.
+     *
+     * @param gestor gestor de cuentas del programa
+     */
     public MenuInicial(GestorCuentas gestor) {
         this.gestor = gestor;
     }
 
+    /**
+     * Muestra el menu inicial y lo repite hasta que se elija salir del programa.
+     */
     public void mostrar() {
         boolean salir = false;
         while (!salir) {
@@ -35,6 +51,12 @@ public class MenuInicial {
         }
         System.out.println("Hasta luego");
     }
+
+    /**
+     * Abre el menu que corresponde al tipo de cuenta que inicio sesion.
+     *
+     * @param persona cuenta que inicio sesion (cliente, administrador o vendedor)
+     */
 
 public void abrirMenu(Persona persona) {
     if (persona instanceof Cliente) {

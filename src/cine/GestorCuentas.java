@@ -8,16 +8,40 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 
+/**
+ * Maneja la lista de cuentas del sistema. Registra y busca cuentas, y las
+ * guarda y lee de un archivo de bytes
+ */
+
 public class GestorCuentas {
     private ArrayList<Persona> cuentas;
+
+     /**
+     * Crea el gestor con la lista de cuentas vacia. Para llenarla hay que llamar
+     * a cargar().
+     */
 
     public GestorCuentas() {
         cuentas = new ArrayList<>();
     }
 
+     /**
+     * Regresa la lista de cuentas registradas.
+     *
+     * @return todas las cuentas (clientes, administradores y vendedores)
+     */
+
     public ArrayList<Persona> getCuentas() {
         return cuentas;
     }
+
+    /**
+     * Busca una cuenta cuyo nickname y contrasenia coincidan a la vez
+     *
+     * @param nickname    nombre de usuario escrito
+     * @param contrasenia contrasenia escrita
+     * @return la cuenta encontrada, o null si no coincide ninguna
+     */
 
     public Persona autenticar(String nickname, String contrasenia) {
         for (int indice = 0; indice < cuentas.size(); indice++) {
@@ -29,9 +53,26 @@ public class GestorCuentas {
         return null;
     }
 
+     /**
+     * Indica si ya existe una cuenta con esa combinacion de nickname y contrasenia
+     *
+     * @param nickname    nombre de usuario
+     * @param contrasenia contrasenia
+     * @return true si la combinacion ya esta registrada
+     */
+
     public boolean existeCombinacion(String nickname, String contrasenia) {
         return autenticar(nickname, contrasenia) != null;
     }
+
+     /**
+     * Agrega una cuenta nueva y guarda el archivo. No la agrega si ya existe esa
+     * combinacion de nickname y contrasenia
+     *
+     * @param nueva cuenta que se quiere registrar
+     * @return true si se registro, false si la combinacion ya existia
+     * @throws IOException si no se puede escribir el archivo
+     */
 
     public boolean registrar(Persona nueva) throws IOException {
         if (existeCombinacion(nueva.getNickname(), nueva.getContrasenia())) {
@@ -41,6 +82,12 @@ public class GestorCuentas {
         guardar();
         return true;
     }
+
+    /**
+     * Regresa solo las cuentas de vendedores de dulceria
+     *
+     * @return lista de vendedores de dulceria
+     */
 
     public ArrayList<VendedorDulceria> getVendedores() {
         ArrayList<VendedorDulceria> vendedores = new ArrayList<>();
@@ -52,6 +99,14 @@ public class GestorCuentas {
         }
         return vendedores;
     }
+
+     /**
+     * Escribe todas las cuentas en el archivo de bytes. Para cada cuenta guarda
+     * primero un numero de tipo (1 cliente, 2 administrador, 3 vendedor), luego
+     * los datos de Persona y al final los datos propios de ese tipo
+     *
+     * @throws IOException si no se puede escribir el archivo
+     */
 
     public void guardar() throws IOException {
         Rutas.crearCarpeta();
@@ -92,6 +147,13 @@ public class GestorCuentas {
             }
         }
     }
+
+     /**
+     * Lee las cuentas del archivo en el mismo orden en que se guardaron, si el
+     * archivo no existe, crea la cuenta del administrador inicial y lo guarda
+     *
+     * @throws IOException si no se puede leer el archivo o sus datos no son validos
+     */
 
     public void cargar() throws IOException {
         cuentas.clear();

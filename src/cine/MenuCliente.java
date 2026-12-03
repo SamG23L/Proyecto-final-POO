@@ -1,13 +1,29 @@
 package cine;
 
+/**
+ * Menu del cliente del cine. Las opciones de peliculas, compra de boletos,
+ * dulceria y notificaciones se conectan aqui
+ */
+
 public class MenuCliente {
     private Cliente cliente;
     private GestorCuentas gestor;
+
+    /**
+     * Crea el menu del cliente.
+     *
+     * @param cliente cliente que inicia sesion
+     * @param gestor  gestor de cuentas del programa
+     */
 
     public MenuCliente(Cliente cliente, GestorCuentas gestor) {
         this.cliente = cliente;
         this.gestor = gestor;
     }
+
+    /**
+     * Muestra el menu y lo repite hasta que el cliente cierre sesion.
+     */
 
     public void mostrar() {
         boolean cerrarSesion = false;
