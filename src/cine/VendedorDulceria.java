@@ -1,10 +1,15 @@
 package cine;
 
+import java.io.FileWriter;
+import java.io.PrintWriter;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Random;
 
 /**
  * Empleado que atiende las ordenes de la dulceria. Cada vendedor tiene un archivo
@@ -95,5 +100,63 @@ public class VendedorDulceria extends Empleado {
     @Override
     public String getTipoDeCuenta() {
         return "Vendedor de dulcería";
+    }
+    /**
+ * Simula el tiempo de preparacion de una orden (entre 10 y 15 segundos).
+ *
+ * @throws InterruptedException si el hilo es interrumpido
+ */
+    private void simularPreparacion() throws InterruptedException {
+        int segundos = 10 + new Random().nextInt(6); // 10 a 15 segundos
+        Thread.sleep(segundos * 1000L);
+    }
+    
+    public String prepararComboAmix(OrdenDulceria orden) throws InterruptedException {
+        simularPreparacion();
+        return "Combo amix (palomitas y 2 refrescos jumbo) - Clave: " + orden.getClave();
+    }
+    
+    public String prepararComboNachos(OrdenDulceria orden) throws InterruptedException {
+        simularPreparacion();
+        return "Combo nachos (palomitas, 2 refrescos y nachos jumbo) - Clave: " + orden.getClave();
+    }
+    
+    public String prepararComboBuenTrio(OrdenDulceria orden) throws InterruptedException {
+        simularPreparacion();
+        return "Combo buen trio (palomitas, 3 refrescos y nachos mega) - Clave: " + orden.getClave();
+    }
+    
+    public String prepararComboQueMeVes(OrdenDulceria orden) throws InterruptedException {
+        simularPreparacion();
+        return "Combo que me ves (palomitas, refresco y nachos jumbo) - Clave: " + orden.getClave();
+    }
+    
+    public String prepararOrdenPersonalizada(OrdenDulceria orden) throws InterruptedException {
+        simularPreparacion();
+        return "Orden personalizada - Clave: " + orden.getClave();
+    }
+    /**
+     * Agrega al archivo de historial del vendedor el registro de una orden atendida.
+     *
+     * @param orden           orden atendida
+     * @param fechaAsignacion fecha y hora en que se asigno la orden
+     * @param fechaInicio     fecha y hora en que empezo la preparacion
+     * @param fechaFin        fecha y hora en que termino la preparacion
+     * @throws IOException si ocurre un error al escribir el archivo
+     */
+    public synchronized void registrarEnHistorial(OrdenDulceria orden,
+            LocalDateTime fechaAsignacion,
+            LocalDateTime fechaInicio,
+            LocalDateTime fechaFin) throws IOException {
+        Rutas.crearCarpeta();
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(getRutaHistorial(), true))) {
+            escritor.println("Orden generada: " + orden.getFechaHoraCreacion().format(formato)
+                    + "Tipo: " + orden.getTipoOrden()
+                    + "Clave: " + orden.getClave());
+            escritor.println("  Asignada: " + fechaAsignacion.format(formato));
+            escritor.println("  Inicio de preparacion: " + fechaInicio.format(formato));
+            escritor.println("  Fin de preparacion: " + fechaFin.format(formato));
+        }
     }
 }
