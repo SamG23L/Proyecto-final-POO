@@ -1,66 +1,66 @@
 package cine;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
-import java.util.ArrayList;
 
 /**
- * Menu de la cuenta de tipo Vendedor de dulceria (punto 9 de la especificacion).
- * Tiene dos opciones: ver el historial de pedidos atendidos y cerrar sesion.
+ * Muestra y controla las opciones del Vendedor de dulceria (punto 9).
  */
 public class MenuVendedor {
     private VendedorDulceria vendedor;
 
     /**
-     * @param vendedor vendedor que inicio sesion
+     * Crea el menu para el vendedor que inicio sesion.
+     *
+     * @param vendedor vendedor de dulceria autenticado
      */
     public MenuVendedor(VendedorDulceria vendedor) {
         this.vendedor = vendedor;
     }
 
-    /** @return vendedor de la sesion */
-    public VendedorDulceria getVendedor() {
-        return vendedor;
-    }
-
-    /** @param vendedor vendedor de la sesion */
-    public void setVendedor(VendedorDulceria vendedor) {
-        this.vendedor = vendedor;
-    }
-
     /**
-     * Muestra el menu hasta que el vendedor cierre sesion.
+     * Muestra el menu del vendedor hasta que elija cerrar sesion.
      */
     public void mostrar() {
         int opcion;
         do {
             System.out.println("\n\t--Menu Vendedor de dulceria--");
-            System.out.println("Bienvenido(a), " + vendedor.getNombreCompleto());
-            System.out.println("1.Ver historial de pedidos atendidos");
-            System.out.println("2.Cerrar sesion");
-            opcion = Entrada.leerEnteroEnRango("Opcion:", 1, 2);
+            System.out.println("Bienvenido(a) " + vendedor.getNombreCompleto());
+            System.out.println("1. Ver historial de pedidos atendidos");
+            System.out.println("2. Cerrar sesion");
+            opcion = Entrada.leerEnteroEnRango("Opcion: ", 1, 2);
             if (opcion == 1) {
                 mostrarHistorial();
+            } else {
+                System.out.println("Sesion cerrada.");
             }
         } while (opcion != 2);
-        System.out.println("Sesion cerrada.");
     }
 
     /**
-     * Imprime el contenido del archivo de historial del vendedor.
+     * Lee el archivo de historial del vendedor y muestra cada pedido en pantalla.
      */
     private void mostrarHistorial() {
-        System.out.println("\n\t--Historial de pedidos de " + vendedor.getNickname() + "--");
-        try {
-            ArrayList<String> historial = vendedor.leerHistorial();
-            if (historial.isEmpty()) {
-                System.out.println("Todavia no has atendido ninguna orden de dulceria.");
-            } else {
-                for (int i = 0; i < historial.size(); i++) {
-                    System.out.println(historial.get(i));
+        System.out.println("\n\t--Historial de pedidos atendidos--");
+        File archivo = new File(Rutas.historial(vendedor.getNickname()));
+        if (!archivo.exists()) {
+            System.out.println("Todavia no has atendido ningun pedido.");
+        } else {
+            boolean vacio = true;
+            try (BufferedReader lector = new BufferedReader(new FileReader(archivo))) {
+                String linea;
+                while ((linea = lector.readLine()) != null) {
+                    System.out.println(linea);
+                    vacio = false;
                 }
+                if (vacio) {
+                    System.out.println("Todavia no has atendido ningun pedido.");
+                }
+            } catch (IOException e) {
+                System.out.println("Error al leer el historial: " + e.getMessage());
             }
-        } catch (IOException e) {
-            System.out.println("No se pudo leer el historial: " + e.getMessage());
         }
         Entrada.esperarTecla();
     }

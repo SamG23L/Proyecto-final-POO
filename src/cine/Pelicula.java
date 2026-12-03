@@ -1,153 +1,157 @@
 package cine;
 
-import java.util.ArrayList;
-
 /**
- * Representa una pelicula de la cartelera del cine.
+ * Representa una pelicula registrada en la cartelera del cine.
  */
 public class Pelicula {
     private String titulo;
-    private ArrayList<String> generos;
+    private String generos;
     private String sinopsis;
-    private int duracionHoras;
-    private int duracionMinutos;
+    private int horas;
+    private int minutos;
 
     /**
-     * Crea una pelicula validando sus datos.
+     * Crea una pelicula con todos sus datos.
      *
-     * @param titulo          titulo de la pelicula
-     * @param generos         lista de generos (al menos uno)
-     * @param sinopsis        sinopsis de la pelicula
-     * @param duracionHoras   horas de duracion
-     * @param duracionMinutos minutos de duracion (0 a 59)
-     * @throws ValorInvalidoException si algun dato no es valido
+     * @param titulo   nombre de la pelicula
+     * @param generos  generos de la pelicula separados por coma
+     * @param sinopsis resumen breve de la historia
+     * @param horas    horas que dura la pelicula
+     * @param minutos  minutos extra que dura la pelicula
      */
-    public Pelicula(String titulo, ArrayList<String> generos, String sinopsis,
-            int duracionHoras, int duracionMinutos) throws ValorInvalidoException {
-        setTitulo(titulo);
-        setGeneros(generos);
-        setSinopsis(sinopsis);
-        setDuracion(duracionHoras, duracionMinutos);
+    public Pelicula(String titulo, String generos, String sinopsis, int horas, int minutos) {
+        this.titulo = titulo;
+        this.generos = generos;
+        this.sinopsis = sinopsis;
+        this.horas = horas;
+        this.minutos = minutos;
     }
 
-    /** @return titulo de la pelicula */
+    /**
+     * Obtiene el titulo de la pelicula.
+     *
+     * @return nombre de la pelicula
+     */
     public String getTitulo() {
         return titulo;
     }
 
     /**
-     * @param titulo titulo no vacio y sin el caracter '|'
-     * @throws ValorInvalidoException si el titulo no es valido
+     * Cambia el titulo de la pelicula.
+     *
+     * @param titulo nuevo nombre de la pelicula
      */
-    public void setTitulo(String titulo) throws ValorInvalidoException {
-        if (titulo == null || titulo.trim().isEmpty()) {
-            throw new ValorInvalidoException("El titulo no puede estar vacio");
-        }
-        if (titulo.contains("|")) {
-            throw new ValorInvalidoException("El titulo no puede contener el caracter |");
-        }
-        this.titulo = titulo.trim();
-    }
-
-    /** @return copia de la lista de generos */
-    public ArrayList<String> getGeneros() {
-        return new ArrayList<>(generos);
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
     }
 
     /**
-     * @param generos lista con al menos un genero
-     * @throws ValorInvalidoException si la lista esta vacia
+     * Obtiene los generos de la pelicula.
+     *
+     * @return texto con los generos
      */
-    public void setGeneros(ArrayList<String> generos) throws ValorInvalidoException {
-        if (generos == null || generos.isEmpty()) {
-            throw new ValorInvalidoException("La pelicula debe tener al menos un genero");
-        }
-        this.generos = new ArrayList<>(generos);
+    public String getGeneros() {
+        return generos;
     }
 
-    /** @return generos separados por coma */
-    public String getGenerosTexto() {
-        return String.join(", ", generos);
+    /**
+     * Cambia los generos de la pelicula.
+     *
+     * @param generos nuevos generos
+     */
+    public void setGeneros(String generos) {
+        this.generos = generos;
     }
 
-    /** @return sinopsis de la pelicula */
+    /**
+     * Obtiene la sinopsis de la pelicula.
+     *
+     * @return texto con la sinopsis
+     */
     public String getSinopsis() {
         return sinopsis;
     }
 
     /**
-     * @param sinopsis sinopsis no vacia
-     * @throws ValorInvalidoException si esta vacia
+     * Cambia la sinopsis de la pelicula.
+     *
+     * @param sinopsis nueva sinopsis
      */
-    public void setSinopsis(String sinopsis) throws ValorInvalidoException {
-        if (sinopsis == null || sinopsis.trim().isEmpty()) {
-            throw new ValorInvalidoException("La sinopsis no puede estar vacia");
-        }
-        this.sinopsis = sinopsis.trim();
-    }
-
-    /** @return horas de duracion */
-    public int getDuracionHoras() {
-        return duracionHoras;
-    }
-
-    /** @return minutos de duracion */
-    public int getDuracionMinutos() {
-        return duracionMinutos;
+    public void setSinopsis(String sinopsis) {
+        this.sinopsis = sinopsis;
     }
 
     /**
-     * Asigna la duracion de la pelicula.
+     * Obtiene las horas de duracion.
      *
-     * @param horas   horas (0 a 9)
-     * @param minutos minutos (0 a 59)
-     * @throws ValorInvalidoException si la duracion no es valida o es cero
+     * @return numero de horas
      */
-    public void setDuracion(int horas, int minutos) throws ValorInvalidoException {
-        if (horas < 0 || horas > 9 || minutos < 0 || minutos > 59 || horas * 60 + minutos == 0) {
-            throw new ValorInvalidoException("Duracion no valida: " + horas + ":" + minutos);
-        }
-        this.duracionHoras = horas;
-        this.duracionMinutos = minutos;
+    public int getHoras() {
+        return horas;
     }
 
-    /** @return duracion total en minutos */
+    /**
+     * Cambia las horas de duracion.
+     *
+     * @param horas nuevo numero de horas
+     */
+    public void setHoras(int horas) {
+        this.horas = horas;
+    }
+
+    /**
+     * Obtiene los minutos de duracion.
+     *
+     * @return numero de minutos
+     */
+    public int getMinutos() {
+        return minutos;
+    }
+
+    /**
+     * Cambia los minutos de duracion.
+     *
+     * @param minutos nuevo numero de minutos
+     */
+    public void setMinutos(int minutos) {
+        this.minutos = minutos;
+    }
+
+    /**
+     * Calcula la duracion total de la pelicula en minutos.
+     *
+     * @return duracion total en minutos
+     */
     public int getDuracionEnMinutos() {
-        return duracionHoras * 60 + duracionMinutos;
-    }
-
-    /** @return duracion con formato hh:mm */
-    public String getDuracionTexto() {
-        return String.format("%02d:%02d", duracionHoras, duracionMinutos);
+        return horas * 60 + minutos;
     }
 
     /**
-     * Obtiene las iniciales del titulo (primera letra o digito de cada palabra, en mayusculas).
-     * Por ejemplo, "El Rey Leon" devuelve "ERL".
+     * Obtiene la primera letra de cada palabra del titulo en mayusculas.
      *
-     * @return iniciales del titulo
+     * @return iniciales del titulo (por ejemplo, "ERL" para "El Rey Leon")
      */
     public String getIniciales() {
-        StringBuilder iniciales = new StringBuilder();
-        String[] palabras = titulo.split("\\s+");
+        String iniciales = "";
+        String[] palabras = titulo.split(" ");
         for (int i = 0; i < palabras.length; i++) {
-            String palabra = palabras[i];
-            for (int j = 0; j < palabra.length(); j++) {
-                char c = palabra.charAt(j);
-                if (Character.isLetterOrDigit(c)) {
-                    iniciales.append(Character.toUpperCase(c));
-                    break;
-                }
+            if (!palabras[i].isEmpty()) {
+                iniciales = iniciales + palabras[i].charAt(0);
             }
         }
-        return iniciales.toString();
+        return iniciales.toUpperCase();
     }
 
+    /**
+     * Devuelve los datos de la pelicula listos para mostrarse en pantalla.
+     *
+     * @return texto con titulo, generos, sinopsis y duracion
+     */
     @Override
     public String toString() {
         return "Titulo: " + titulo
-                + "\nGeneros: " + getGenerosTexto()
-                + "\nDuracion: " + getDuracionTexto()
-                + "\nSinopsis: " + sinopsis;
+                + "\nGeneros: " + generos
+                + "\nSinopsis: " + sinopsis
+                + "\nDuracion: " + String.format("%02d:%02d", horas, minutos);
     }
 }

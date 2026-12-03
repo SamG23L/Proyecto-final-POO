@@ -1,58 +1,32 @@
 package cine;
 
 import java.io.IOException;
+import java.time.DateTimeException;
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 
 /**
- * Menu de la cuenta de tipo Administrador (punto 6 de la especificacion).
- * <ul>
- * <li>6.1 Dar de alta una pelicula</li>
- * <li>6.2 Dar de alta una funcion</li>
- * <li>6.3 Registrar una nueva cuenta de empleado</li>
- * <li>6.4 Salir de sesion</li>
- * </ul>
- * En cada pantalla se puede escribir "Regresar" para volver al menu del administrador.
+ * Muestra y controla las opciones del usuario Administrador (punto 6).
  */
 public class MenuAdministrador {
-    /** Palabra para volver al menu principal del administrador. */
-    public static final String REGRESAR = "Regresar";
-
-    private static final DateTimeFormatter FORMATO_CAPTURA =
-            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
-
     private Administrador administrador;
     private GestorCuentas gestorCuentas;
     private GestorPeliculas gestorPeliculas;
     private GestorFunciones gestorFunciones;
 
     /**
-     * Crea el menu y carga las peliculas registradas.
+     * Crea el menu del administrador y carga las peliculas guardadas.
      *
      * @param administrador administrador que inicio sesion
-     * @param gestorCuentas gestor de cuentas ya cargado (para registrar empleados)
-     * @throws IOException si no se puede leer el archivo de peliculas
+     * @param gestorCuentas gestor para registrar nuevas cuentas de empleados
+     * @throws IOException si ocurre un error al leer el archivo de peliculas
      */
     public MenuAdministrador(Administrador administrador, GestorCuentas gestorCuentas) throws IOException {
         this.administrador = administrador;
         this.gestorCuentas = gestorCuentas;
-        this.gestorPeliculas = new GestorPeliculas();
-        this.gestorPeliculas.cargar();
-        this.gestorFunciones = new GestorFunciones(gestorPeliculas);
-    }
-
-    /** @return administrador de la sesion */
-    public Administrador getAdministrador() {
-        return administrador;
-    }
-
-    /** @param administrador administrador de la sesion */
-    public void setAdministrador(Administrador administrador) {
-        this.administrador = administrador;
+        gestorPeliculas = new GestorPeliculas();
+        gestorPeliculas.cargar();
+        gestorFunciones = new GestorFunciones(gestorPeliculas);
     }
 
     /**
@@ -62,379 +36,262 @@ public class MenuAdministrador {
         int opcion;
         do {
             System.out.println("\n\t--Menu Administrador--");
-            System.out.println("Bienvenido(a), " + administrador.getNombreCompleto());
-            System.out.println("1.Dar de alta una pelicula");
-            System.out.println("2.Dar de alta una funcion");
-            System.out.println("3.Registrar una nueva cuenta de empleado");
-            System.out.println("4.Salir de sesion");
-            opcion = Entrada.leerEnteroEnRango("Opcion:", 1, 4);
-            try {
-                switch (opcion) {
-                    case 1:
-                        altaPelicula();
-                        break;
-                    case 2:
-                        altaFuncion();
-                        break;
-                    case 3:
-                        registrarEmpleado();
-                        break;
-                    default:
-                        break;
-                }
-            } catch (RegresarMenuException e) {
-                System.out.println(e.getMessage());
+            System.out.println("Bienvenido(a) " + administrador.getNombreCompleto());
+            System.out.println("1. Dar de alta una pelicula");
+            System.out.println("2. Dar de alta una funcion");
+            System.out.println("3. Registrar una nueva cuenta de empleado");
+            System.out.println("4. Salir de sesion");
+            opcion = Entrada.leerEnteroEnRango("Opcion: ", 1, 4);
+            switch (opcion) {
+                case 1:
+                    altaPelicula();
+                    break;
+                case 2:
+                    altaFuncion();
+                    break;
+                case 3:
+                    registrarEmpleado();
+                    break;
+                case 4:
+                    System.out.println("Sesion cerrada.");
+                    break;
             }
         } while (opcion != 4);
-        System.out.println("Sesion cerrada.");
     }
 
-    // ------------------------------------------------------------------ 6.1
-
     /**
-     * 6.1 Pide los datos de una pelicula y la guarda en el archivo de peliculas.
-     *
-     * @throws RegresarMenuException si el usuario escribe Regresar
+     * Pide los datos de una pelicula nueva y la guarda en el archivo (punto 6.1).
      */
-    private void altaPelicula() throws RegresarMenuException {
+    private void altaPelicula() {
         System.out.println("\n\t--Alta de pelicula--");
-        System.out.println("(Escribe " + REGRESAR + " en cualquier dato para volver al menu)");
-        Pelicula pelicula = null;
-        while (pelicula == null) {
-            String titulo = leerCampo("Nombre de la pelicula: ");
-            if (gestorPeliculas.buscar(titulo) != null) {
-                System.out.println("Ya existe una pelicula con ese nombre.");
-                continue;
-            }
-            ArrayList<String> generos = new ArrayList<>();
-            String[] partes = leerCampo("Generos (separados por coma): ").split(",");
-            for (int i = 0; i < partes.length; i++) {
-                if (!partes[i].trim().isEmpty()) {
-                    generos.add(partes[i].trim());
-                }
-            }
-            String sinopsis = leerCampo("Sinopsis: ");
-            int[] duracion = leerDuracion();
-            try {
-                pelicula = new Pelicula(titulo, generos, sinopsis, duracion[0], duracion[1]);
-            } catch (ValorInvalidoException e) {
-                System.out.println("Dato no valido: " + e.getMessage() + ". Vuelve a capturar la pelicula.");
-                continue;
-            }
-            System.out.println("\n" + pelicula);
-            if (!Entrada.leerSiNo("Los datos son correctos?")) {
-                pelicula = null;
-            }
+        if (!Entrada.leerSiNo("Deseas continuar? (No = regresar al menu principal)")) {
+            return;
         }
+        String titulo = leerNoVacio("Nombre de la pelicula: ");
+        if (gestorPeliculas.buscar(titulo) != null) {
+            System.out.println("Esa pelicula ya esta registrada.");
+            Entrada.esperarTecla();
+            return;
+        }
+        String generos = leerNoVacio("Generos (separados por coma): ");
+        String sinopsis = leerNoVacio("Sinopsis: ");
+        System.out.println("Duracion (hh:mm)");
+        int horas = Entrada.leerEnteroEnRango("Horas: ", 0, 5);
+        int minutos = Entrada.leerEnteroEnRango("Minutos: ", 0, 59);
+        if (horas == 0 && minutos == 0) {
+            System.out.println("La duracion no puede ser 00:00.");
+            Entrada.esperarTecla();
+            return;
+        }
+
+        Pelicula pelicula = new Pelicula(titulo, generos, sinopsis, horas, minutos);
+        System.out.println("\n" + pelicula);
         try {
             gestorPeliculas.registrar(pelicula);
             System.out.println("Pelicula registrada correctamente.");
         } catch (IOException e) {
-            System.out.println("No se pudo guardar la pelicula: " + e.getMessage());
+            System.out.println("Error al guardar la pelicula: " + e.getMessage());
         }
         Entrada.esperarTecla();
     }
 
     /**
-     * Lee la duracion con formato hh:mm.
-     *
-     * @return arreglo {horas, minutos}
-     * @throws RegresarMenuException si el usuario escribe Regresar
+     * Programa una funcion eligiendo pelicula, fecha, sala y hora de inicio (punto 6.2).
      */
-    private int[] leerDuracion() throws RegresarMenuException {
-        while (true) {
-            String texto = leerCampo("Duracion (hh:mm): ");
-            if (texto.matches("\\d{1,2}:\\d{2}")) {
-                int horas = Integer.parseInt(texto.split(":")[0]);
-                int minutos = Integer.parseInt(texto.split(":")[1]);
-                if (horas <= 9 && minutos <= 59 && horas * 60 + minutos > 0) {
-                    return new int[] {horas, minutos};
-                }
-            }
-            System.out.println("Formato no valido. Ejemplo: 02:15");
-        }
-    }
-
-    // ------------------------------------------------------------------ 6.2
-
-    /**
-     * 6.2 Da de alta una funcion: pelicula, fecha, sala, hora de inicio.
-     * Valida que haya al menos media hora entre funciones de la misma sala y fecha.
-     *
-     * @throws RegresarMenuException si el usuario escribe Regresar o Cancelar
-     */
-    private void altaFuncion() throws RegresarMenuException {
+    private void altaFuncion() {
         System.out.println("\n\t--Alta de funcion--");
         ArrayList<Pelicula> peliculas = gestorPeliculas.getPeliculas();
         if (peliculas.isEmpty()) {
-            System.out.println("No hay peliculas registradas. Primero da de alta una pelicula.");
+            System.out.println("No hay peliculas registradas.");
             Entrada.esperarTecla();
             return;
         }
+
+        // 1. Elegir pelicula
         for (int i = 0; i < peliculas.size(); i++) {
-            Pelicula p = peliculas.get(i);
-            System.out.println((i + 1) + ". " + p.getTitulo() + " (" + p.getGenerosTexto()
-                    + ") - " + p.getDuracionTexto());
+            System.out.println((i + 1) + ". " + peliculas.get(i).getTitulo());
         }
-        System.out.println("0. Regresar");
-        int numero = Entrada.leerEnteroEnRango("Numero de la pelicula:", 0, peliculas.size());
+        System.out.println("0. Regresar al menu principal");
+        int numero = Entrada.leerEnteroEnRango("Numero de la pelicula: ", 0, peliculas.size());
         if (numero == 0) {
-            throw new RegresarMenuException();
+            return;
         }
         Pelicula pelicula = peliculas.get(numero - 1);
 
-        LocalDate fecha = leerFecha();
-        Sala sala = leerSala();
-
-        ArrayList<FuncionCine> programadas;
-        try {
-            programadas = gestorFunciones.getFunciones(fecha, sala);
-        } catch (IOException e) {
-            System.out.println("No se pudieron leer las funciones: " + e.getMessage());
+        // 2. Elegir fecha valida
+        String fecha = pedirFechaValida();
+        if (fecha == null) {
             return;
         }
-        System.out.println("\nFunciones programadas en la " + sala.getNombre() + " el "
-                + fecha.format(FuncionCine.FORMATO_FECHA) + ":");
-        if (programadas.isEmpty()) {
-            System.out.println("  (ninguna)");
+
+        // 3. Elegir sala
+        System.out.println("1. Sala A");
+        System.out.println("2. Sala B");
+        System.out.println("3. Sala VIP");
+        System.out.println("0. Regresar al menu principal");
+        int opcionSala = Entrada.leerEnteroEnRango("Sala: ", 0, 3);
+        if (opcionSala == 0) {
+            return;
         }
-        for (int i = 0; i < programadas.size(); i++) {
-            FuncionCine f = programadas.get(i);
-            System.out.println("  " + f.getHoraInicio() + " - " + f.getHoraFin() + "  "
-                    + f.getPelicula().getTitulo());
+        String sala;
+        if (opcionSala == 1) {
+            sala = "A";
+        } else if (opcionSala == 2) {
+            sala = "B";
+        } else {
+            sala = "VIP";
         }
 
-        while (true) {
-            String accion = Entrada.leerTexto("\nEscribe Cancelar para no dar de alta la funcion o Alta para registrarla: ");
-            if (accion.equalsIgnoreCase("Cancelar") || accion.equalsIgnoreCase(REGRESAR)) {
-                throw new RegresarMenuException();
-            }
-            if (!accion.equalsIgnoreCase("Alta") && !accion.equalsIgnoreCase("Registrar")) {
-                System.out.println("Opcion no valida.");
-                continue;
-            }
-            int hora = leerDosDigitos("Hora de inicio (00 a 23): ", 23);
-            int minuto = leerDosDigitos("Minuto de inicio (00 a 59): ", 59);
-            FuncionCine funcion = new FuncionCine(pelicula, sala, fecha, LocalTime.of(hora, minuto));
-            if (fecha.equals(LocalDate.now()) && funcion.getHoraInicio().isBefore(LocalTime.now())) {
-                System.out.println("Esa hora ya paso. Elige una hora posterior.");
-                continue;
-            }
-            try {
-                gestorFunciones.registrar(funcion);
-                System.out.println("Funcion registrada. ID: " + funcion.getId());
-                System.out.println(funcion);
-                Entrada.esperarTecla();
-                return;
-            } catch (HorarioOcupadoException e) {
-                System.out.println("No es posible dar de alta la funcion. " + e.getMessage());
-            } catch (IOException e) {
-                System.out.println("No se pudo guardar la funcion: " + e.getMessage());
-                return;
-            }
-        }
-    }
-
-    /**
-     * Lee una fecha dd/mm/aaaa que no sea anterior a hoy.
-     *
-     * @return fecha capturada
-     * @throws RegresarMenuException si el usuario escribe Regresar
-     */
-    private LocalDate leerFecha() throws RegresarMenuException {
-        while (true) {
-            String texto = leerCampo("Fecha de la funcion (dd/mm/aaaa): ");
-            try {
-                LocalDate fecha = LocalDate.parse(texto, FORMATO_CAPTURA);
-                if (fecha.isBefore(LocalDate.now())) {
-                    System.out.println("La fecha no puede ser anterior a hoy.");
-                } else {
-                    return fecha;
-                }
-            } catch (DateTimeParseException e) {
-                System.out.println("Fecha no valida. Ejemplo: 05/12/2026");
-            }
-        }
-    }
-
-    /**
-     * Pide la sala de la funcion.
-     *
-     * @return sala elegida
-     * @throws RegresarMenuException si el usuario elige regresar
-     */
-    private Sala leerSala() throws RegresarMenuException {
-        Sala[] salas = Sala.values();
-        System.out.println("Salas:");
-        for (int i = 0; i < salas.length; i++) {
-            System.out.println((i + 1) + ". " + salas[i].getNombre() + " (" + salas[i].getCapacidad() + " lugares)");
-        }
-        System.out.println("0. Regresar");
-        int opcion = Entrada.leerEnteroEnRango("Sala:", 0, salas.length);
-        if (opcion == 0) {
-            throw new RegresarMenuException();
-        }
-        return salas[opcion - 1];
-    }
-
-    /**
-     * Lee un numero de exactamente dos digitos entre 00 y el maximo indicado.
-     *
-     * @param mensaje mensaje a mostrar
-     * @param maximo  valor maximo permitido
-     * @return numero capturado
-     */
-    private int leerDosDigitos(String mensaje, int maximo) {
-        while (true) {
-            String texto = Entrada.leerTexto(mensaje);
-            if (texto.matches("\\d{2}") && Integer.parseInt(texto) <= maximo) {
-                return Integer.parseInt(texto);
-            }
-            System.out.println("Escribe dos digitos entre 00 y " + maximo + ".");
-        }
-    }
-
-    // ------------------------------------------------------------------ 6.3
-
-    /**
-     * 6.3 Registra una cuenta de empleado (Administrador o Vendedor de dulceria).
-     *
-     * @throws RegresarMenuException si el usuario escribe Regresar
-     */
-    private void registrarEmpleado() throws RegresarMenuException {
-        System.out.println("\n\t--Registro de empleado--");
-        System.out.println("(Escribe " + REGRESAR + " en cualquier dato para volver al menu)");
-        Empleado empleado = null;
-        while (empleado == null) {
-            String nombre = leerCampo("Nombre(s): ");
-            String apellidoP = leerCampo("Apellido paterno: ");
-            String apellidoM = leerCampo("Apellido materno: ");
-            String nickname = leerCampo("Nickname: ");
-            String contrasenia = leerCampo("Contrasena: ");
-            String correo = leerCorreo();
-            String celular = leerCelular();
-            String turno = elegir("Turno", new String[] {Empleado.MATUTINO, Empleado.VESPERTINO, Empleado.NOCTURNO});
-            String tipo = elegir("Tipo de empleado", new String[] {"Administrador", "Vendedor de dulceria"});
-            try {
-                if (tipo.equals("Administrador")) {
-                    String tipoAdmin = elegir("Administrador de",
-                            new String[] {Administrador.FIN_DE_SEMANA, Administrador.ENTRE_SEMANA});
-                    empleado = new Administrador(nombre, apellidoP, apellidoM, nickname, contrasenia,
-                            correo, celular, turno, tipoAdmin);
-                } else {
-                    String dia = elegir("Dia de descanso", VendedorDulceria.DIAS);
-                    empleado = new VendedorDulceria(nombre, apellidoP, apellidoM, nickname, contrasenia,
-                            correo, celular, turno, dia);
-                }
-            } catch (ValorInvalidoException e) {
-                System.out.println("Dato no valido: " + e.getMessage() + ". Vuelve a capturar los datos.");
-                continue;
-            }
-            System.out.println("\n" + resumenEmpleado(empleado));
-            if (!Entrada.leerSiNo("Los datos son correctos?")) {
-                empleado = null;
-            }
-        }
+        // 4. Mostrar funciones ya registradas en esa sala y fecha
         try {
-            if (gestorCuentas.registrar(empleado)) {
-                System.out.println("Empleado registrado correctamente.");
-            } else {
-                System.out.println("No se pudo registrar: ya existe una cuenta con ese nickname y contrasena.");
+            ArrayList<Funcion> funciones = gestorFunciones.getFunciones(fecha, sala);
+            System.out.println("\nFunciones programadas en la Sala " + sala + " para la fecha " + fecha + ":");
+            if (funciones.isEmpty()) {
+                System.out.println("(ninguna)");
+            }
+            for (int i = 0; i < funciones.size(); i++) {
+                System.out.println(funciones.get(i));
             }
         } catch (IOException e) {
-            System.out.println("No se pudo guardar la cuenta: " + e.getMessage());
+            System.out.println("Error al leer las funciones: " + e.getMessage());
+            Entrada.esperarTecla();
+            return;
+        }
+
+        // 5. Confirmar con Cancelar o Alta/Registrar
+        boolean primerIntento = true;
+        while (true) {
+            String accion = primerIntento ? "Alta" : "Registrar";
+            String respuesta = Entrada.leerTexto("\nEscribe Cancelar para regresar al menu principal o "
+                    + accion + " para programar la funcion: ");
+            if (respuesta.equalsIgnoreCase("Cancelar")) {
+                return;
+            }
+            if (respuesta.equalsIgnoreCase(accion) || respuesta.equalsIgnoreCase("Alta")
+                    || respuesta.equalsIgnoreCase("Registrar")) {
+                int hora = Entrada.leerEnteroEnRango("Hora de inicio (00 a 23): ", 0, 23);
+                int minuto = Entrada.leerEnteroEnRango("Minuto de inicio (00 a 59): ", 0, 59);
+                Funcion funcion = new Funcion(pelicula, sala, fecha, hora, minuto);
+                try {
+                    gestorFunciones.registrar(funcion);
+                    System.out.println("Funcion registrada con ID: " + funcion.getId());
+                    Entrada.esperarTecla();
+                    return;
+                } catch (HorarioOcupadoException e) {
+                    System.out.println("No se puede dar de alta la funcion. " + e.getMessage());
+                    primerIntento = false;
+                } catch (IOException e) {
+                    System.out.println("Error al guardar la funcion: " + e.getMessage());
+                    Entrada.esperarTecla();
+                    return;
+                }
+            } else {
+                System.out.println("Opcion no valida.");
+            }
+        }
+    }
+
+    /**
+     * Pide dia, mes y anio validando que la fecha exista en el calendario.
+     *
+     * @return fecha con formato AAAAMMDD, o null si el usuario decide regresar
+     */
+    private String pedirFechaValida() {
+        while (true) {
+            System.out.println("Fecha de la funcion (ingresa 0 en dia para regresar al menu principal)");
+            int dia = Entrada.leerEnteroEnRango("Dia: ", 0, 31);
+            if (dia == 0) {
+                return null;
+            }
+            int mes = Entrada.leerEnteroEnRango("Mes: ", 1, 12);
+            int anio = Entrada.leerEnteroEnRango("Anio: ", 2026, 2030);
+            try {
+                LocalDate.of(anio, mes, dia);
+                return String.format("%04d%02d%02d", anio, mes, dia);
+            } catch (DateTimeException e) {
+                System.out.println("La fecha ingresada no existe en el calendario. Intenta de nuevo.");
+            }
+        }
+    }
+
+    /**
+     * Registra una cuenta de empleado Administrador o Vendedor de dulceria (punto 6.3).
+     */
+    private void registrarEmpleado() {
+        System.out.println("\n\t--Registro de empleado--");
+        if (!Entrada.leerSiNo("Deseas continuar? (No = regresar al menu principal)")) {
+            return;
+        }
+        String nombre = leerNoVacio("Nombre(s): ");
+        String apellidoP = leerNoVacio("Apellido paterno: ");
+        String apellidoM = leerNoVacio("Apellido materno: ");
+        String nickname = leerNoVacio("Nickname: ");
+        String contrasenia = leerNoVacio("Contrasena: ");
+        String correo = leerNoVacio("Correo electronico: ");
+        String celular = leerNoVacio("Numero de celular: ");
+
+        System.out.println("Turno: 1. Matutino  2. Vespertino  3. Nocturno");
+        int opcionTurno = Entrada.leerEnteroEnRango("Opcion: ", 1, 3);
+        String turno;
+        if (opcionTurno == 1) {
+            turno = Empleado.MATUTINO;
+        } else if (opcionTurno == 2) {
+            turno = Empleado.VESPERTINO;
+        } else {
+            turno = Empleado.NOCTURNO;
+        }
+
+        System.out.println("Tipo de empleado: 1. Administrador  2. Vendedor de dulceria");
+        int tipo = Entrada.leerEnteroEnRango("Opcion: ", 1, 2);
+
+        try {
+            Empleado empleado;
+            if (tipo == 1) {
+                System.out.println("1. Administrador de fin de semana  2. Administrador de entre semana");
+                int opcionAdmin = Entrada.leerEnteroEnRango("Opcion: ", 1, 2);
+                String tipoAdmin;
+                if (opcionAdmin == 1) {
+                    tipoAdmin = Administrador.FIN_DE_SEMANA;
+                } else {
+                    tipoAdmin = Administrador.ENTRE_SEMANA;
+                }
+                empleado = new Administrador(nombre, apellidoP, apellidoM, nickname, contrasenia,
+                        correo, celular, turno, tipoAdmin);
+            } else {
+                for (int i = 0; i < VendedorDulceria.DIAS.length; i++) {
+                    System.out.println((i + 1) + ". " + VendedorDulceria.DIAS[i]);
+                }
+                int opcionDia = Entrada.leerEnteroEnRango("Dia de descanso: ", 1, 7);
+                String dia = VendedorDulceria.DIAS[opcionDia - 1];
+                empleado = new VendedorDulceria(nombre, apellidoP, apellidoM, nickname, contrasenia,
+                        correo, celular, turno, dia);
+            }
+
+            if (gestorCuentas.registrar(empleado)) {
+                System.out.println("Empleado registrado: " + empleado.getTipoDeCuenta());
+            } else {
+                System.out.println("Ya existe una cuenta con ese nickname y contrasena.");
+            }
+        } catch (ValorInvalidoException e) {
+            System.out.println("Dato no valido: " + e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Error al guardar la cuenta: " + e.getMessage());
         }
         Entrada.esperarTecla();
     }
 
     /**
-     * Construye el texto con los datos del empleado para confirmarlos.
+     * Pide un texto que no quede vacio y reemplaza ';' para no danar los archivos.
      *
-     * @param empleado empleado capturado
-     * @return datos del empleado
+     * @param mensaje instruccion que se muestra al usuario
+     * @return texto escrito por el usuario
      */
-    private String resumenEmpleado(Empleado empleado) {
-        String texto = "Tipo: " + empleado.getTipoDeCuenta() + "\n" + empleado
-                + "\nTurno: " + empleado.getTurno();
-        if (empleado instanceof Administrador) {
-            texto += "\nAdministrador de: " + ((Administrador) empleado).getTipo();
-        } else if (empleado instanceof VendedorDulceria) {
-            texto += "\nDia de descanso: " + ((VendedorDulceria) empleado).getDiaDescanso();
-        }
-        return texto;
-    }
-
-    /**
-     * Lee un correo con formato basico usuario@dominio.ext.
-     *
-     * @return correo capturado
-     * @throws RegresarMenuException si el usuario escribe Regresar
-     */
-    private String leerCorreo() throws RegresarMenuException {
-        while (true) {
-            String correo = leerCampo("Correo electronico: ");
-            if (correo.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
-                return correo;
-            }
-            System.out.println("Correo no valido. Ejemplo: nombre@correo.com");
-        }
-    }
-
-    /**
-     * Lee un numero de celular de 10 digitos.
-     *
-     * @return celular capturado
-     * @throws RegresarMenuException si el usuario escribe Regresar
-     */
-    private String leerCelular() throws RegresarMenuException {
-        while (true) {
-            String celular = leerCampo("Numero de celular (10 digitos): ");
-            if (celular.matches("\\d{10}")) {
-                return celular;
-            }
-            System.out.println("El celular debe tener 10 digitos.");
-        }
-    }
-
-    /**
-     * Muestra una lista numerada de opciones y regresa la elegida.
-     *
-     * @param titulo   titulo de la lista
-     * @param opciones opciones a mostrar
-     * @return opcion elegida
-     * @throws RegresarMenuException si el usuario elige regresar
-     */
-    private String elegir(String titulo, String[] opciones) throws RegresarMenuException {
-        System.out.println(titulo + ":");
-        for (int i = 0; i < opciones.length; i++) {
-            System.out.println((i + 1) + ". " + opciones[i]);
-        }
-        System.out.println("0. Regresar");
-        int opcion = Entrada.leerEnteroEnRango("Opcion:", 0, opciones.length);
-        if (opcion == 0) {
-            throw new RegresarMenuException();
-        }
-        return opciones[opcion - 1];
-    }
-
-    /**
-     * Lee un texto no vacio. Si el usuario escribe Regresar se lanza la excepcion
-     * para volver al menu del administrador.
-     *
-     * @param mensaje mensaje a mostrar
-     * @return texto capturado
-     * @throws RegresarMenuException si el usuario escribe Regresar
-     */
-    private String leerCampo(String mensaje) throws RegresarMenuException {
-        while (true) {
-            String texto = Entrada.leerTexto(mensaje);
-            if (texto.equalsIgnoreCase(REGRESAR)) {
-                throw new RegresarMenuException();
-            }
-            if (!texto.isEmpty()) {
-                return texto;
-            }
+    private String leerNoVacio(String mensaje) {
+        String texto = Entrada.leerTexto(mensaje);
+        while (texto.isEmpty()) {
             System.out.println("Este dato no puede quedar vacio.");
+            texto = Entrada.leerTexto(mensaje);
         }
+        return texto.replace(";", ",");
     }
 }

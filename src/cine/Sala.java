@@ -1,108 +1,111 @@
 package cine;
 
 /**
- * Salas del cine con su distribucion de asientos.
- * <ul>
- * <li>Sala A: filas A a J, 15 lugares por fila.</li>
- * <li>Sala B: filas A a D con 7 lugares y filas E a J con 15 lugares.</li>
- * <li>Sala VIP: filas A a H, 6 lugares por fila.</li>
- * </ul>
+ * Representa una sala de cine y la distribucion de sus asientos.
  */
-public enum Sala {
-    /** Sala A. */
-    A("Sala A", "A", 'J'),
-    /** Sala B. */
-    B("Sala B", "B", 'J'),
-    /** Sala VIP. */
-    VIP("Sala VIP", "VIP", 'H');
+public class Sala {
+    private String nombre;
+    private boolean[][] asientos;
 
-    private final String nombre;
-    private final String codigo;
-    private final char ultimaFila;
-
-    Sala(String nombre, String codigo, char ultimaFila) {
+    /**
+     * Crea una sala con la cantidad de filas y asientos que pide el sistema.
+     *
+     * @param nombre nombre de la sala ("A", "B" o "VIP")
+     */
+    public Sala(String nombre) {
         this.nombre = nombre;
-        this.codigo = codigo;
-        this.ultimaFila = ultimaFila;
+        if (nombre.equalsIgnoreCase("A")) {
+            // Filas A a J (10 filas), 15 lugares por fila
+            asientos = new boolean[10][15];
+        } else if (nombre.equalsIgnoreCase("B")) {
+            // Filas A a D (4 filas) con 7 lugares; filas E a J (6 filas) con 15 lugares
+            asientos = new boolean[10][];
+            for (int i = 0; i < 4; i++) {
+                asientos[i] = new boolean[7];
+            }
+            for (int i = 4; i < 10; i++) {
+                asientos[i] = new boolean[15];
+            }
+        } else {
+            // Sala VIP: filas A a H (8 filas), 6 lugares por fila
+            asientos = new boolean[8][6];
+        }
     }
 
-    /** @return nombre para mostrar, por ejemplo "Sala VIP" */
+    /**
+     * Obtiene el nombre de la sala.
+     *
+     * @return nombre de la sala ("A", "B" o "VIP")
+     */
     public String getNombre() {
         return nombre;
     }
 
-    /** @return codigo usado en los ID de funcion (A, B o VIP) */
-    public String getCodigo() {
-        return codigo;
-    }
-
-    /** @return letra de la ultima fila */
-    public char getUltimaFila() {
-        return ultimaFila;
+    /**
+     * Cambia el nombre de la sala.
+     *
+     * @param nombre nuevo nombre de la sala
+     */
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
     }
 
     /**
-     * Numero de asientos de una fila.
+     * Obtiene la matriz de asientos (false = disponible, true = vendido).
      *
-     * @param fila letra de la fila
-     * @return cantidad de asientos, o 0 si la fila no existe en esta sala
+     * @return matriz con el estado de cada asiento
      */
-    public int getAsientosEnFila(char fila) {
-        fila = Character.toUpperCase(fila);
-        if (fila < 'A' || fila > ultimaFila) {
-            return 0;
-        }
-        switch (this) {
-            case A:
-                return 15;
-            case B:
-                return fila <= 'D' ? 7 : 15;
-            default:
-                return 6;
-        }
-    }
-
-    /** @return total de asientos de la sala */
-    public int getCapacidad() {
-        int total = 0;
-        for (char fila = 'A'; fila <= ultimaFila; fila++) {
-            total += getAsientosEnFila(fila);
-        }
-        return total;
+    public boolean[][] getAsientos() {
+        return asientos;
     }
 
     /**
-     * Indica si un asiento (por ejemplo "H7") existe en la sala.
+     * Convierte los asientos de la sala a un texto para guardarlo en archivo.
+     * Usa '0' para asiento disponible y '1' para asiento vendido, separando filas con '/'.
      *
-     * @param asiento clave del asiento
-     * @return true si existe
+     * @return texto con el estado de todos los asientos
      */
-    public boolean existeAsiento(String asiento) {
-        if (asiento == null || asiento.length() < 2) {
-            return false;
-        }
-        char fila = Character.toUpperCase(asiento.charAt(0));
-        try {
-            int numero = Integer.parseInt(asiento.substring(1));
-            return numero >= 1 && numero <= getAsientosEnFila(fila);
-        } catch (NumberFormatException e) {
-            return false;
-        }
-    }
-
-    /**
-     * Busca una sala por su codigo.
-     *
-     * @param codigo A, B o VIP
-     * @return la sala correspondiente
-     * @throws ValorInvalidoException si el codigo no existe
-     */
-    public static Sala desdeCodigo(String codigo) throws ValorInvalidoException {
-        for (Sala s : values()) {
-            if (s.codigo.equalsIgnoreCase(codigo.trim())) {
-                return s;
+    public String asientosATexto() {
+        StringBuilder texto = new StringBuilder();
+        for (int i = 0; i < asientos.length; i++) {
+            if (i > 0) {
+                texto.append("/");
+            }
+            for (int j = 0; j < asientos[i].length; j++) {
+                texto.append(asientos[i][j] ? '1' : '0');
             }
         }
-        throw new ValorInvalidoException("Sala no valida: " + codigo);
+        return texto.toString();
+    }
+
+    /**
+     * Carga el estado de los asientos desde un texto guardado en archivo.
+     *
+     * @param texto texto con '0' y '1' separados por '/'
+     */
+    public void cargarAsientosDesdeTexto(String texto) {
+        String[] filas = texto.split("/");
+        for (int i = 0; i < filas.length && i < asientos.length; i++) {
+            for (int j = 0; j < filas[i].length() && j < asientos[i].length; j++) {
+                asientos[i][j] = (filas[i].charAt(j) == '1');
+            }
+        }
+    }
+
+    /**
+     * Cuenta cuantos asientos siguen disponibles en la sala.
+     *
+     * @return numero de asientos libres
+     */
+    public int contarDisponibles() {
+        int libres = 0;
+        for (int i = 0; i < asientos.length; i++) {
+            for (int j = 0; j < asientos[i].length; j++) {
+                if (!asientos[i][j]) {
+                    libres++;
+                }
+            }
+        }
+        return libres;
     }
 }

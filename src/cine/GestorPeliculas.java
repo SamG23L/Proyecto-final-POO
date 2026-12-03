@@ -1,39 +1,44 @@
 package cine;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 
 /**
- * Administra las peliculas registradas y su almacenamiento en un archivo de bytes
- * (ArchivosAplicacion/peliculas.dat).
+ * Administra el guardado y la lectura de las peliculas en el archivo peliculas.txt.
  */
 public class GestorPeliculas {
     private ArrayList<Pelicula> peliculas;
 
-    /** Crea un gestor vacio. Usar {@link #cargar()} para leer el archivo. */
+    /**
+     * Crea un gestor con una lista vacia de peliculas.
+     */
     public GestorPeliculas() {
         peliculas = new ArrayList<>();
     }
 
-    /** @return copia de la lista de peliculas */
+    /**
+     * Devuelve la lista completa de peliculas cargadas.
+     *
+     * @return lista de peliculas
+     */
     public ArrayList<Pelicula> getPeliculas() {
-        return new ArrayList<>(peliculas);
+        return peliculas;
     }
 
     /**
-     * Busca una pelicula por titulo (sin distinguir mayusculas).
+     * Busca una pelicula por su nombre sin importar mayusculas o minusculas.
      *
-     * @param titulo titulo a buscar
-     * @return la pelicula o null si no existe
+     * @param titulo nombre de la pelicula a buscar
+     * @return la pelicula encontrada, o null si no existe
      */
     public Pelicula buscar(String titulo) {
         for (int i = 0; i < peliculas.size(); i++) {
-            if (peliculas.get(i).getTitulo().equalsIgnoreCase(titulo.trim())) {
+            if (peliculas.get(i).getTitulo().equalsIgnoreCase(titulo)) {
                 return peliculas.get(i);
             }
         }
@@ -41,49 +46,24 @@ public class GestorPeliculas {
     }
 
     /**
-     * Registra una pelicula y guarda el archivo.
+     * Guarda una pelicula nueva en el archivo de texto y la agrega a la lista.
      *
-     * @param pelicula pelicula nueva
-     * @return false si ya existia una pelicula con el mismo titulo
-     * @throws IOException si no se pudo guardar
+     * @param p pelicula que se va a registrar
+     * @throws IOException si ocurre un error al escribir en el archivo
      */
-    public boolean registrar(Pelicula pelicula) throws IOException {
-        if (buscar(pelicula.getTitulo()) != null) {
-            return false;
-        }
-        peliculas.add(pelicula);
-        guardar();
-        return true;
-    }
-
-    /**
-     * Escribe todas las peliculas en el archivo de bytes.
-     *
-     * @throws IOException si ocurre un error de escritura
-     */
-    public void guardar() throws IOException {
+    public void registrar(Pelicula p) throws IOException {
         Rutas.crearCarpeta();
-        try (DataOutputStream salida = new DataOutputStream(new FileOutputStream(Rutas.PELICULAS))) {
-            salida.writeInt(peliculas.size());
-            for (int i = 0; i < peliculas.size(); i++) {
-                Pelicula p = peliculas.get(i);
-                salida.writeUTF(p.getTitulo());
-                ArrayList<String> generos = p.getGeneros();
-                salida.writeInt(generos.size());
-                for (int g = 0; g < generos.size(); g++) {
-                    salida.writeUTF(generos.get(g));
-                }
-                salida.writeUTF(p.getSinopsis());
-                salida.writeInt(p.getDuracionHoras());
-                salida.writeInt(p.getDuracionMinutos());
-            }
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(Rutas.PELICULAS, true))) {
+            escritor.println(p.getTitulo() + ";" + p.getGeneros() + ";" + p.getSinopsis()
+                    + ";" + p.getHoras() + ";" + p.getMinutos());
         }
+        peliculas.add(p);
     }
 
     /**
-     * Lee las peliculas del archivo de bytes. Si el archivo no existe la lista queda vacia.
+     * Lee todas las peliculas desde el archivo peliculas.txt.
      *
-     * @throws IOException si el archivo no se puede leer o tiene datos no validos
+     * @throws IOException si ocurre un error al leer el archivo
      */
     public void cargar() throws IOException {
         peliculas.clear();
@@ -91,22 +71,16 @@ public class GestorPeliculas {
         if (!archivo.exists()) {
             return;
         }
-        try (DataInputStream lectura = new DataInputStream(new FileInputStream(archivo))) {
-            int cantidad = lectura.readInt();
-            for (int i = 0; i < cantidad; i++) {
-                String titulo = lectura.readUTF();
-                int numGeneros = lectura.readInt();
-                ArrayList<String> generos = new ArrayList<>();
-                for (int g = 0; g < numGeneros; g++) {
-                    generos.add(lectura.readUTF());
+        try (BufferedReader lector = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = lector.readLine()) != null) {
+                String[] datos = linea.split(";");
+                if (datos.length == 5) {
+                    int horas = Integer.parseInt(datos[3]);
+                    int minutos = Integer.parseInt(datos[4]);
+                    peliculas.add(new Pelicula(datos[0], datos[1], datos[2], horas, minutos));
                 }
-                String sinopsis = lectura.readUTF();
-                int horas = lectura.readInt();
-                int minutos = lectura.readInt();
-                peliculas.add(new Pelicula(titulo, generos, sinopsis, horas, minutos));
             }
-        } catch (ValorInvalidoException e) {
-            throw new IOException("Archivo de peliculas con datos no validos: " + e.getMessage());
         }
     }
 }
