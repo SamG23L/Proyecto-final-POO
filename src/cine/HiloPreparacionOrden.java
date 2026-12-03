@@ -94,7 +94,7 @@ public class HiloPreparacionOrden implements Runnable {
      *
      * @param vendedor vendedor asignado
      */
-    private void atenderSegunTipo(VendedorDulceria vendedor) {
+    private void atenderSegunTipo(VendedorDulceria vendedor) throws InterruptedException {
         switch (orden.getTipoOrden()) {
             case OrdenDulceria.COMBO_AMIX:
                 vendedor.prepararComboAmix(orden);
