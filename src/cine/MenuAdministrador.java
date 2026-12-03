@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 
 /**
- * Muestra y controla las opciones del usuario Administrador (punto 6).
+ * Muestra y controla las opciones del usuario Administrador.
  */
 public class MenuAdministrador {
     private Administrador administrador;
@@ -60,7 +60,7 @@ public class MenuAdministrador {
     }
 
     /**
-     * Pide los datos de una pelicula nueva y la guarda en el archivo (punto 6.1).
+     * Pide los datos de una pelicula nueva y la guarda en el archivo.
      */
     private void altaPelicula() {
         System.out.println("\n\t--Alta de pelicula--");
@@ -96,7 +96,7 @@ public class MenuAdministrador {
     }
 
     /**
-     * Programa una funcion eligiendo pelicula, fecha, sala y hora de inicio (punto 6.2).
+     * Programa una funcion eligiendo pelicula, fecha, sala y hora de inicio.
      */
     private void altaFuncion() {
         System.out.println("\n\t--Alta de funcion--");
@@ -215,7 +215,7 @@ public class MenuAdministrador {
     }
 
     /**
-     * Registra una cuenta de empleado Administrador o Vendedor de dulceria (punto 6.3).
+     * Registra una cuenta de empleado Administrador o Vendedor de dulceria.
      */
     private void registrarEmpleado() {
         System.out.println("\n\t--Registro de empleado--");
