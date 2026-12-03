@@ -18,6 +18,8 @@ public class Rutas {
     public static final String CARPETA_FUNCIONES = CARPETA + File.separator + "Funciones";
     /** Carpeta con el historial de ordenes de cada vendedor de dulceria. */
     public static final String CARPETA_HISTORIALES = CARPETA + File.separator + "Historiales";
+    /** Carpeta con las notificaciones de ordenes de dulceria para los clientes. */
+    public static final String CARPETA_NOTIFICACIONES = CARPETA + File.separator + "Notificaciones";
 
     /**
      * Crea la carpeta principal y sus subcarpetas si no existen.
@@ -26,6 +28,7 @@ public class Rutas {
         new File(CARPETA).mkdirs();
         new File(CARPETA_FUNCIONES).mkdirs();
         new File(CARPETA_HISTORIALES).mkdirs();
+        new File(CARPETA_NOTIFICACIONES).mkdirs();
     }
 
     /**
