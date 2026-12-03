@@ -71,7 +71,7 @@ public class VendedorDulceria extends Empleado {
 
     /** @return ruta del archivo de historial de este vendedor */
     public String getRutaHistorial() {
-        return Rutas.archivoHistorial(getNickname());
+        return Rutas.historial(getNickname());
     }
 
     /**
