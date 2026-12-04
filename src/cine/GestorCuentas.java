@@ -161,7 +161,7 @@ public class GestorCuentas {
         try {
             if (!archivo.exists()) {
                 cuentas.add(new Administrador("Admin", "Del", "Sistema", "elAdministrador",
-                        "3l4dm1n", "admin@cine.com", "0000000000",
+                        "314dm1n", "admin@cine.com", "0000000000",
                         Empleado.MATUTINO, Administrador.ENTRE_SEMANA));
                 guardar();
                 return;
