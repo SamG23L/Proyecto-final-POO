@@ -55,10 +55,6 @@ public class HiloPreparacionOrden implements Runnable {
             atenderSegunTipo(vendedor);
             LocalDateTime fechaFin = LocalDateTime.now();
 
-            // 4. Pausa de 10 a 15 segundos mientras se prepara la orden
-            pausarSegundos(10, 15);
-            LocalDateTime fechaFin = LocalDateTime.now();
-
             // 5. Actualizar inmediatamente la notificacion del cliente
             String mensajeListo = "Hola, soy " + vendedor.getNombreCompleto()
                     + ". Ya esta lista tu orden de dulceria. Puedes pasar a recogerla "
