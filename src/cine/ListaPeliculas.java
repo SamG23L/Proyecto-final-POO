@@ -54,7 +54,7 @@ public class ListaPeliculas {
                 try {
                     int numero = Integer.parseInt(respuesta);
                     if (numero >= 1 && numero <= programadas.size()) {
-                        System.out.println("\n" + programadas.get(numero - 1));
+                        imprimirDetallePelicula(programadas.get(numero - 1));
                         Entrada.esperarTecla();
                     } else {
                         System.out.println("Ese numero no esta en la lista.");
@@ -65,6 +65,22 @@ public class ListaPeliculas {
             }
         }
     }
+   
+    /**
+     * Imprime los datos completos de una película.
+     * titulo, genero, duracion y sinpsis
+     * 
+     * @param pelicula pelicula seleccionada
+     */
+    private void imprimirDetallePelicula(Pelicula pelicula){
+        System.out.println("\n--- Informacion de la pelicula ---");
+        System.out.println("Titulo: " + pelicula.getTitulo());
+        System.out.println("Genero(s): " + pelicula.getGeneros());
+        System.out.println("Duracion: " + String.format("%02d:%02d", pelicula.getHoras(), pelicula.getMinutos()));
+        System.out.println("Sinopsis: " + pelicula.getSinopsis());
+
+    }
+
 
     /**
      * Revisa si una pelicula ya esta en la lista, comparando por titulo.
