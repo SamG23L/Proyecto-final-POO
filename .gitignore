@@ -1,1 +1,4 @@
 /ArchivosAplicacion
+doc/
+out/
+*.jar
