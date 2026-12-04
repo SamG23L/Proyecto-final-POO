@@ -11,7 +11,7 @@ import java.util.ArrayList;
 /**
  * Lista de precios de los productos de la dulceria. Los precios se leen del
  * archivo de texto precios_dulceria.txt, una linea por producto con el formato
- * producto=precio. Si el archivo no existe, se crea con precios iniciales.
+ * 
  */
 public class PreciosDulceria {
     private ArrayList<String> productos;
@@ -40,17 +40,17 @@ public class PreciosDulceria {
     private void crearArchivoInicial() throws IOException {
         Rutas.crearCarpeta();
         try (PrintWriter escritor = new PrintWriter(new FileWriter(Rutas.PRECIOS_DULCERIA))) {
-            escritor.println("palomitas mediana=50");
-            escritor.println("palomitas grande=70");
+            escritor.println("palomitas mediana=40");
+            escritor.println("palomitas grande=60");
             escritor.println("palomitas jumbo=90");
-            escritor.println("palomitas mega=110");
+            escritor.println("palomitas mega=120");
             escritor.println("refresco mediano=30");
             escritor.println("refresco grande=40");
             escritor.println("refresco jumbo=50");
             escritor.println("refresco mega=60");
             escritor.println("nachos personal=45");
-            escritor.println("nachos jumbo=80");
-            escritor.println("nachos mega=110");
+            escritor.println("nachos jumbo=70");
+            escritor.println("nachos mega=100");
         }
     }
 

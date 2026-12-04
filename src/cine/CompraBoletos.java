@@ -15,9 +15,9 @@ import java.util.ArrayList;
  * resumen con la clave de cada boleto.
  */
 public class CompraBoletos {
-    private static final double PRECIO_SALA_A = 80;
+    private static final double PRECIO_SALA_A = 70;
     private static final double PRECIO_SALA_B = 90;
-    private static final double PRECIO_SALA_VIP = 150;
+    private static final double PRECIO_SALA_VIP = 140;
 
     private Cliente cliente;
 
