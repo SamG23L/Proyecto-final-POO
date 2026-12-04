@@ -53,6 +53,7 @@ public class HiloPreparacionOrden implements Runnable {
             pausarSegundos(20, 30);
             LocalDateTime fechaInicio = LocalDateTime.now();
             atenderSegunTipo(vendedor);
+            LocalDateTime fechaFin = LocalDateTime.now();
 
             // 4. Pausa de 10 a 15 segundos mientras se prepara la orden
             pausarSegundos(10, 15);
