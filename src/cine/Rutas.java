@@ -94,8 +94,5 @@ public class Rutas {
     public static String boletosCliente(String nickname) {
         return CARPETA + File.separator + "boletos_" + nickname + ".txt";
     }
-    public static String archivoNotificacion(String claveOrden) {
-    String nombreSeguro = claveOrden.replace(":", "_");
-    return CARPETA + File.separator + "notif_" + nombreSeguro + ".txt";
-}
+    
 }
