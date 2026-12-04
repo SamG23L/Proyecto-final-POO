@@ -42,9 +42,9 @@ public class MenuCliente {
             } else if (opcion == 2) {
                 System.out.println("Compra de boletos: ");
             } else if (opcion == 3) {
-                System.out.println("Dulceria: ");
+                new CompraDulceria(cliente, gestor).comprar();
             } else if (opcion == 4) {
-                System.out.println("Notificaciones: ");
+                new Notificaciones(cliente).mostrar();
             } else {
                 cerrarSesion = true;
             }

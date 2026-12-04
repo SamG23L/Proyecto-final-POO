@@ -4,10 +4,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Orden de dulceria que compra un cliente. Guarda el tipo de orden (alguno de
- * los combos o una orden personalizada), lo que contiene, su precio y la clave
- * de compra, que se arma con las iniciales del comprador y la fecha y hora de
- * la compra.
+ * Orden de dulceria que compra un cliente. Se compone de un combo (o de los
+ * productos de una orden personalizada), y guarda el tipo de orden, su precio
+ * y la clave de compra, que se arma con las iniciales del comprador y la fecha
+ * y hora de la compra.
  */
 public class OrdenDulceria {
 
@@ -25,7 +25,7 @@ public class OrdenDulceria {
     private static final DateTimeFormatter FORMATO_CLAVE = DateTimeFormatter.ofPattern("yyyyMMdd:HHmm");
 
     private String tipoOrden;
-    private String descripcion;
+    private Combo contenido;
     private double precioTotal;
     private String nicknameComprador;
     private LocalDateTime fechaHoraCreacion;
@@ -33,17 +33,20 @@ public class OrdenDulceria {
 
     /**
      * Crea una orden de dulceria. La fecha de creacion es el momento en que se
-     * crea el objeto y con ella se genera la clave de compra.
+     * crea el objeto y con ella se genera la clave de compra. Si es un combo se
+     * descuenta el 10% a la suma de sus productos; si es personalizada no.
      *
-     * @param tipoOrden   una de las constantes de tipo de esta clase
-     * @param descripcion texto con lo que contiene la orden
-     * @param precioTotal precio total de la orden
-     * @param comprador   cliente que hace la compra
+     * @param tipoOrden una de las constantes de tipo de esta clase
+     * @param contenido productos de la orden
+     * @param comprador cliente que hace la compra
      */
-    public OrdenDulceria(String tipoOrden, String descripcion, double precioTotal, Cliente comprador) {
+    public OrdenDulceria(String tipoOrden, Combo contenido, Cliente comprador) {
         this.tipoOrden = tipoOrden;
-        this.descripcion = descripcion;
-        this.precioTotal = precioTotal;
+        this.contenido = contenido;
+        this.precioTotal = contenido.getSubtotal();
+        if (!tipoOrden.equals(PERSONALIZADA)) {
+            this.precioTotal = this.precioTotal * 0.9;
+        }
         this.nicknameComprador = comprador.getNickname();
         this.fechaHoraCreacion = LocalDateTime.now();
         this.clave = comprador.getIniciales() + ":" + fechaHoraCreacion.format(FORMATO_CLAVE);
@@ -59,16 +62,16 @@ public class OrdenDulceria {
     }
 
     /**
-     * Regresa lo que contiene la orden.
+     * Regresa los productos de la orden.
      *
-     * @return descripcion de la orden
+     * @return el combo con los productos
      */
-    public String getDescripcion() {
-        return descripcion;
+    public Combo getContenido() {
+        return contenido;
     }
 
     /**
-     * Regresa el precio total.
+     * Regresa el precio total, ya con descuento si es un combo.
      *
      * @return precio total de la orden
      */
