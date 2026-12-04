@@ -92,15 +92,16 @@ public class Notificaciones {
             System.out.println("\nFunciones para las que has comprado boletos:");
             for (int indice = 0; indice < compras.size(); indice++) {
                 String[] campos = compras.get(indice).split("\\|");
-                System.out.println((indice + 1) + ". " + campos[1] + " - " + campos[2] + " " + campos[3]
-                        + " - " + campos[4]);
+                System.out.println((indice + 1) + ". " + campos[1] + " - " + formatearFecha(campos[2])
+                        + " " + formatearHora(campos[3]) + " - " + campos[4]);
             }
             numero = Entrada.leerEnteroEnRango("Elige el numero de una funcion (0 para regresar): ",
                     0, compras.size());
             if (numero != 0) {
                 String[] campos = compras.get(numero - 1).split("\\|");
                 System.out.println("\nPelicula: " + campos[1]);
-                System.out.println("Horario: " + campos[2] + " " + campos[3] + " (" + campos[4] + ")");
+                System.out.println("Horario: " + formatearFecha(campos[2]) + " " + formatearHora(campos[3])
+                        + " (" + campos[4] + ")");
                 System.out.println("Asientos: " + campos[5]);
                 System.out.println("Precio total: $" + campos[6]);
                 System.out.println("Claves de los boletos:");
@@ -148,5 +149,25 @@ public class Notificaciones {
                 Entrada.esperarTecla();
             }
         }
+    }
+
+    /**
+     * Convierte una fecha AAAAMMDD a dd/mm/aaaa.
+     *
+     * @param fecha fecha con formato AAAAMMDD
+     * @return fecha con formato dd/mm/aaaa
+     */
+    private String formatearFecha(String fecha) {
+        return fecha.substring(6, 8) + "/" + fecha.substring(4, 6) + "/" + fecha.substring(0, 4);
+    }
+
+    /**
+     * Convierte una hora hhmm a hh:mm.
+     *
+     * @param hora hora con formato hhmm
+     * @return hora con formato hh:mm
+     */
+    private String formatearHora(String hora) {
+        return hora.substring(0, 2) + ":" + hora.substring(2, 4);
     }
 }

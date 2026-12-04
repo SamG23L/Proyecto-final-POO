@@ -38,9 +38,9 @@ public class MenuCliente {
             int opcion = Entrada.leerEnteroEnRango("Elige una opcion: ", 1, 5);
 
             if (opcion == 1) {
-                System.out.println("Lista de peliculas: ");
+                new ListaPeliculas().mostrar();
             } else if (opcion == 2) {
-                System.out.println("Compra de boletos: ");
+                new CompraBoletos(cliente).comprar();
             } else if (opcion == 3) {
                 new CompraDulceria(cliente, gestor).comprar();
             } else if (opcion == 4) {

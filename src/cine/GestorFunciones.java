@@ -60,6 +60,44 @@ public class GestorFunciones {
     }
 
     /**
+     * Lee las funciones de las tres salas (A, B y VIP) para una fecha.
+     *
+     * @param fecha fecha con formato AAAAMMDD
+     * @return lista con las funciones de ese dia, de todas las salas
+     * @throws IOException si ocurre un error al leer el archivo
+     */
+    public ArrayList<Funcion> getFuncionesDelDia(String fecha) throws IOException {
+        ArrayList<Funcion> funciones = new ArrayList<>();
+        funciones.addAll(getFunciones(fecha, "A"));
+        funciones.addAll(getFunciones(fecha, "B"));
+        funciones.addAll(getFunciones(fecha, "VIP"));
+        return funciones;
+    }
+
+    /**
+     * Lee todas las funciones registradas, de todas las fechas y salas. Busca en
+     * la carpeta de la aplicacion los archivos funciones_AAAAMMDD.txt.
+     *
+     * @return lista con todas las funciones programadas
+     * @throws IOException si ocurre un error al leer algun archivo
+     */
+    public ArrayList<Funcion> getTodasLasFunciones() throws IOException {
+        ArrayList<Funcion> todas = new ArrayList<>();
+        String[] nombres = new File(Rutas.CARPETA).list();
+        if (nombres == null) {
+            return todas;
+        }
+        for (int indice = 0; indice < nombres.length; indice++) {
+            String nombre = nombres[indice];
+            if (nombre.startsWith("funciones_") && nombre.endsWith(".txt")) {
+                String fecha = nombre.substring("funciones_".length(), nombre.length() - ".txt".length());
+                todas.addAll(getFuncionesDelDia(fecha));
+            }
+        }
+        return todas;
+    }
+
+    /**
      * Registra una funcion nueva si cumple con los 30 minutos de separacion
      * y guarda el estado inicial de sus asientos.
      *
@@ -84,6 +122,36 @@ public class GestorFunciones {
             escritor.println(nueva.getId() + ";" + nueva.getPelicula().getTitulo() + ";"
                     + nueva.getSala() + ";" + nueva.getHora() + ";" + nueva.getMinuto() + ";"
                     + nueva.getObjetoSala().asientosATexto());
+        }
+    }
+
+    /**
+     * Guarda en el archivo el estado actual de los asientos de una funcion que
+     * ya estaba registrada. Se usa despues de vender boletos, para que esos
+     * asientos ya no esten disponibles.
+     *
+     * @param funcion funcion cuyos asientos cambiaron
+     * @throws IOException si ocurre un error al leer o escribir el archivo
+     */
+    public void actualizarAsientos(Funcion funcion) throws IOException {
+        File archivo = new File(Rutas.funciones(funcion.getFecha()));
+        ArrayList<String> lineas = new ArrayList<>();
+        try (BufferedReader lector = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = lector.readLine()) != null) {
+                String[] datos = linea.split(";");
+                if (datos[0].equals(funcion.getId())) {
+                    linea = funcion.getId() + ";" + funcion.getPelicula().getTitulo() + ";"
+                            + funcion.getSala() + ";" + funcion.getHora() + ";" + funcion.getMinuto() + ";"
+                            + funcion.getObjetoSala().asientosATexto();
+                }
+                lineas.add(linea);
+            }
+        }
+        try (PrintWriter escritor = new PrintWriter(new FileWriter(archivo, false))) {
+            for (int indice = 0; indice < lineas.size(); indice++) {
+                escritor.println(lineas.get(indice));
+            }
         }
     }
 }
